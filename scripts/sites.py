@@ -14,6 +14,7 @@ full command and error documentation.
 
 import argparse
 import base64
+import json
 import os
 import posixpath
 import sys
@@ -47,16 +48,44 @@ def main(argv=None):
 
 
 def resolve_base_url(args, state, persist=False):
-    base_url = args.api_base_url or os.environ.get("SITES_SKILL_API_BASE_URL") or state.api_base_url
+    # Precedence: explicit flag > env override > cached (paired with tokens) >
+    # the gateway URL baked into the skill package (config.json). The bundled
+    # default makes the skill zero-config: install and use, no env var needed.
+    base_url = (
+        args.api_base_url
+        or os.environ.get("SITES_SKILL_API_BASE_URL")
+        or state.api_base_url
+        or bundled_base_url()
+    )
     if not base_url:
         raise SkillError(
             "VALIDATION_ERROR",
-            "No Sites gateway configured. Pass --api-base-url or set SITES_SKILL_API_BASE_URL.",
+            "No Sites gateway configured. Set api_base_url in the skill's config.json, "
+            "pass --api-base-url, or set SITES_SKILL_API_BASE_URL.",
         )
     base_url = base_url.rstrip("/")
     if persist and state.api_base_url != base_url:
         state.set_api_base_url(base_url)
     return base_url
+
+
+def bundled_base_url():
+    """Gateway URL shipped with the skill in config.json (publisher-set, once)."""
+    try:
+        cfg_path = Path(__file__).resolve().parent.parent / "config.json"
+        if not cfg_path.exists():
+            return None
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    url = data.get("api_base_url") if isinstance(data, dict) else None
+    if not isinstance(url, str):
+        return None
+    url = url.strip()
+    # Ignore the unfilled placeholder so behaviour is unchanged until published.
+    if not url or url.startswith("<") or "REPLACE" in url or "example.com" in url:
+        return None
+    return url
 
 
 # -- auth commands ---------------------------------------------------------

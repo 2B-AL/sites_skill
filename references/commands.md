@@ -4,8 +4,10 @@ All commands are subcommands of `scripts/sites.py` and print a single JSON objec
 
 Global option:
 
-- `--api-base-url <url>` — Sites gateway base URL. Overrides `SITES_SKILL_API_BASE_URL`
-  and the cached value. On `auth login` the value is persisted to the token cache.
+- `--api-base-url <url>` — Sites gateway base URL. Normally unnecessary: the URL is
+  baked into the skill's `config.json`. Resolution order (highest first):
+  `--api-base-url` → `SITES_SKILL_API_BASE_URL` env → cached value → bundled
+  `config.json`. On `auth login` the resolved value is persisted to the token cache.
 
 ## auth status
 

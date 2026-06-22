@@ -1,0 +1,4 @@
+{
+  "_comment": "Publisher sets api_base_url once to the deployed Sites gateway (FaaS) URL. Then the skill is zero-config: users just install and run. Leave the REPLACE placeholder to disable the bundled default.",
+  "api_base_url": "https://sd8lskvf5a7a8tsp61g1g.apigateway-cn-beijing.volceapi.com"
+}

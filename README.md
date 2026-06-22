@@ -27,11 +27,21 @@ assets/templates/            static-html and react-vite starters
 
 ## Configuration
 
-Point the CLI at a Sites Skill Gateway via either:
+The skill is zero-config for end users: the gateway URL is baked into
+[`config.json`](config.json) at publish time, so after install they only need to
+log in once (the workflow triggers it).
 
-- `export SITES_SKILL_API_BASE_URL=https://<gateway-host>`, or
-- `python3 scripts/sites.py auth login --api-base-url https://<gateway-host>`
-  (the URL is cached after the first login).
+**Publisher step (once):** set the deployed gateway URL in `config.json`:
+
+```json
+{ "api_base_url": "https://<faas-public-domain>" }
+```
+
+Resolution order (highest first): `--api-base-url` flag → `SITES_SKILL_API_BASE_URL`
+env → cached value (from a previous login) → bundled `config.json`. The flag/env
+are only needed for local dev or to override the bundled default. While
+`config.json` still holds the `REPLACE_…` placeholder, the bundled default is
+ignored (behaviour unchanged) so you can publish it filled-in later.
 
 Token cache: `~/.openclaw/sites-skill/auth.json` (override with
 `SITES_SKILL_AUTH_FILE`), stored with `0600` permissions. The CLI never prints

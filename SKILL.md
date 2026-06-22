@@ -18,9 +18,9 @@ python3 <skill_dir>/scripts/sites.py <command> [options]
 Every call prints ONE JSON object. Parse it. On success `"ok": true`; on failure
 `"ok": false` with `error.code` and often `error.retry_command`.
 
-First run only: tell the script where the gateway is, either by exporting
-`SITES_SKILL_API_BASE_URL` or by passing `--api-base-url <url>` to `auth login`
-(it is cached afterwards).
+Zero-config: the gateway URL is baked into the skill (`config.json`), so there is
+nothing to set up. The only one-time step is login, which the workflow triggers
+for you. (Advanced override: `--api-base-url <url>` or `SITES_SKILL_API_BASE_URL`.)
 
 ## Fixed workflow — follow in order
 
